@@ -1,4 +1,4 @@
-const db = require("../config/database");
+const db = require("../config/database.ts");
 
 // Mengambil semua kategori
 async function getAllCategories() {

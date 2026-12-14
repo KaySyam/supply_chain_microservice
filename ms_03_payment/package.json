@@ -2,19 +2,23 @@
   "name": "ms_03_payment",
   "version": "1.0.0",
   "description": "Payment Microservice",
-  "main": "server.js",
+  "main": "server.ts",
   "scripts": {
-    "start": "bun server.js",
-    "dev": "bun --watch server.js",
-    "setup-db": "bun scripts/setup-db.js"
+    "start": "tsx server.ts",
+    "dev": "tsx watch server.ts",
+    "typecheck": "tsc --noEmit --project tsconfig.json"
   },
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.13.1",
     "qrcode": "^1.5.4"
   },
-  "engines": {
-    "bun": ">=1.4"
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
   }
 }

@@ -2,8 +2,8 @@
 const express = require("express");
 const router = express.Router();
 
-const saleController = require("../controllers/saleController");
-const authenticateToken = require("../middleware/auth");
+const saleController = require("../controllers/saleController.ts");
+const authenticateToken = require("../middleware/auth.ts");
 
 // Membuat transaksi penjualan
 router.post("/", authenticateToken, saleController.create);

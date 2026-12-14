@@ -44,7 +44,7 @@ export function validateCommodityQuery(req: Request, res: Response, next: NextFu
     }
   }
 
-  // VALIDASI PAGE
+  // Validasi page: hanya menerima angka bulat positif, misalnya 1, 2, atau 10.
   if (page !== undefined) {
     if (typeof page !== "string" || !/^[1-9]\d*$/.test(page)) {
       return res.status(400).json({
@@ -61,7 +61,7 @@ export function validateCommodityQuery(req: Request, res: Response, next: NextFu
     }
   }
 
-  // VALIDASI LIMIT
+  // Validasi limit: hanya menerima angka bulat positif dengan batas maksimal 100.
   if (limit !== undefined) {
     if (typeof limit !== "string" || !/^[1-9]\d*$/.test(limit)) {
       return res.status(400).json({

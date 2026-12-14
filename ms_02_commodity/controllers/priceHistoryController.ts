@@ -1,6 +1,6 @@
 
-const priceHistoryService = require("../services/priceHistoryService");
-const commodityService = require("../services/commodityService");
+const priceHistoryService = require("../services/priceHistoryService.ts");
+const commodityService = require("../services/commodityService.ts");
 
 // Menampilkan riwayat harga barang
 async function getByCommodityId(req, res) {

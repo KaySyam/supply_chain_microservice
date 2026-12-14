@@ -1,5 +1,5 @@
 
-const db = require("../config/database");
+const db = require("../config/database.ts");
 
 // Membuat transaksi pembayaran
 async function createPayment(data) {

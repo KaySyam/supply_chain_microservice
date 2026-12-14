@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 
-const controller = require("../controllers/paymentController");
+const controller = require("../controllers/paymentController.ts");
 
 router.post("/", controller.create);
 router.get("/", controller.getAll);

@@ -1,5 +1,5 @@
 
-const db = require("../config/database");
+const db = require("../config/database.ts");
 
 // Mengambil riwayat harga berdasarkan ID barang
 async function getPriceHistories(commodityId) {

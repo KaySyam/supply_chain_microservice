@@ -1,5 +1,5 @@
 
-const paymentService = require("../services/paymentService");
+const paymentService = require("../services/paymentService.ts");
 
 // Membuat transaksi pembayaran
 async function create(req, res) {

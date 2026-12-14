@@ -1,7 +1,7 @@
 
-const categoryService = require("../services/categoryService");
-const messages = require("../utils/messages");
-const validators = require("../utils/validators");
+const categoryService = require("../services/categoryService.ts");
+const messages = require("../utils/messages.ts");
+const validators = require("../utils/validators.ts");
 
 // Menampilkan semua kategori
 async function getAll(req, res) {

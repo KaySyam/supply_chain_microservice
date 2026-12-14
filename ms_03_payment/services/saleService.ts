@@ -1,5 +1,5 @@
 
-const db = require("../config/salesDatabase");
+const db = require("../config/salesDatabase.ts");
 
 async function createSale(items, token) {
     if (!Array.isArray(items) || items.length === 0) {

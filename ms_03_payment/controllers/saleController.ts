@@ -1,5 +1,5 @@
 
-const saleService = require("../services/saleService");
+const saleService = require("../services/saleService.ts");
 
 // Membuat transaksi penjualan
 async function create(req, res) {
