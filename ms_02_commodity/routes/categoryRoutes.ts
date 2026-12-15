@@ -2,12 +2,12 @@
 const express = require("express");
 const router = express.Router();
 
-const categoryController = require("../controllers/categoryController.ts");
+const categoryController = require("../controllers/categoryController");
 
 const {
     validateUUIDParam,
     validateCategoryBody
-} = require("../middleware/validation.ts");
+} = require("../middleware/validation");
 
 // Menampilkan semua kategori
 router.get("/", categoryController.getAll);

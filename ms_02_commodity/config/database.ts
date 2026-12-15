@@ -11,11 +11,11 @@ const db = new Pool({
 });
 
 db.connect()
-    .then(client => {
+    .then((client: any) => {
         console.log("PostgreSQL Commodity berhasil terhubung!");
         client.release();
     })
-    .catch(error => {
+    .catch((error: Error) => {
         console.error("Koneksi database gagal:", error.message);
     });
 

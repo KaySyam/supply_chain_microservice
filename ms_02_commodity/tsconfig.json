@@ -1,12 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "CommonJS",
-    "moduleResolution": "Node",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "rootDir": ".",
     "outDir": "dist",
-    "strict": false,
-    "noImplicitAny": false,
+    "strict": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
@@ -15,7 +14,10 @@
       "ES2022",
       "DOM"
     ],
-    "types": []
+    "types": [],
+    "useUnknownInCatchVariables": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true
   },
   "include": [
     "**/*.ts",
@@ -23,7 +25,6 @@
   ],
   "exclude": [
     "node_modules",
-    "dist",
-    "scripts/setup-db.ts"
+    "dist"
   ]
 }
