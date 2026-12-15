@@ -1,4 +1,4 @@
-const db = require("../config/database.ts");
+const db = require("../config/database");
 
 // Mengambil semua kategori
 async function getAllCategories() {
@@ -12,7 +12,7 @@ async function getAllCategories() {
 }
 
 // Menambahkan kategori
-async function createCategory(name) {
+async function createCategory(name: string) {
     const result = await db.query(`
         INSERT INTO categories (name)
         VALUES ($1)
@@ -23,7 +23,7 @@ async function createCategory(name) {
 }
 
 // Mengubah kategori
-async function updateCategory(id, name) {
+async function updateCategory(id: number, name: string) {
     const result = await db.query(`
         UPDATE categories
         SET name = $1
@@ -35,7 +35,7 @@ async function updateCategory(id, name) {
 }
 
 // Menghapus kategori
-async function deleteCategory(id) {
+async function deleteCategory(id: number) {
     // Periksa apakah kategori masih digunakan oleh barang
     const used = await db.query(`
         SELECT id

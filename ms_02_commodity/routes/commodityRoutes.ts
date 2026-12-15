@@ -2,14 +2,14 @@
 const express = require("express");
 const router = express.Router();
 
-const controller = require("../controllers/commodityController.ts");
-const priceHistoryController = require("../controllers/priceHistoryController.ts");
+const controller = require("../controllers/commodityController");
+const priceHistoryController = require("../controllers/priceHistoryController");
 
 const {
     validateUUIDParam,
     validateCommodityQuery,
     validateCommodityBody
-} = require("../middleware/validation.ts");
+} = require("../middleware/validation");
 
 // Menampilkan semua barang
 router.get(
