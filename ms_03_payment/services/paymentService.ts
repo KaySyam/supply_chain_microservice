@@ -1,8 +1,20 @@
+import db from "../config/database";
 
-const db = require("../config/database.ts");
+export interface CreatePaymentInput {
+    sale_id: string;
+    retail_id: string;
+    method: "CASH" | "QRIS";
+    amount: number;
+    idempotency_key?: string | null;
+}
+
+export interface PayCashInput {
+    received_amount: number | string;
+    cashier_id?: string | null;
+}
 
 // Membuat transaksi pembayaran
-async function createPayment(data) {
+export async function createPayment(data: CreatePaymentInput) {
     const result = await db.query(
         `INSERT INTO payments
         (sale_id, retail_id, method, amount, idempotency_key)
@@ -13,7 +25,7 @@ async function createPayment(data) {
             data.retail_id,
             data.method,
             data.amount,
-            data.idempotency_key
+            data.idempotency_key ?? null
         ]
     );
 
@@ -21,7 +33,7 @@ async function createPayment(data) {
 }
 
 // Mengambil semua transaksi
-async function getAllPayments() {
+export async function getAllPayments() {
     const result = await db.query(
         `SELECT *
          FROM payments
@@ -32,7 +44,7 @@ async function getAllPayments() {
 }
 
 // Mengambil transaksi berdasarkan ID
-async function getPaymentById(id) {
+export async function getPaymentById(id: string) {
     const result = await db.query(
         "SELECT * FROM payments WHERE id = $1",
         [id]
@@ -42,7 +54,7 @@ async function getPaymentById(id) {
 }
 
 // Memproses pembayaran Cash
-async function payCash(paymentId, data) {
+export async function payCash(paymentId: string, data: PayCashInput) {
     const client = await db.connect();
 
     try {
@@ -94,7 +106,7 @@ async function payCash(paymentId, data) {
         const updated = await client.query(
             `UPDATE payments
              SET status = 'PAID',
-                 paid_at = CURRENT_TIMESTAMP
+                 paid_at = NOW()
              WHERE id = $1
              RETURNING *`,
             [paymentId]
@@ -116,7 +128,8 @@ async function payCash(paymentId, data) {
     }
 }
 
-async function createQris(paymentId) {
+// Membuat QRIS simulasi
+export async function createQris(paymentId: string) {
     const client = await db.connect();
 
     try {
@@ -163,7 +176,7 @@ async function createQris(paymentId) {
         const qrisResult = await client.query(
             `INSERT INTO qris_transactions
              (payment_id, qr_payload, provider_ref, expired_at)
-             VALUES ($1, $2, $3, CURRENT_TIMESTAMP + INTERVAL '5 minutes')
+             VALUES ($1, $2, $3, strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '+5 minutes'))
              RETURNING *`,
             [paymentId, qrPayload, providerRef]
         );
@@ -180,13 +193,8 @@ async function createQris(paymentId) {
     }
 }
 
-
-
-// ------PAYMENTQRIS------
-
-
-
-async function simulateQris(paymentId) {
+// Simulasi pembayaran QRIS
+export async function simulateQris(paymentId: string) {
     const client = await db.connect();
 
     try {
@@ -249,14 +257,14 @@ async function simulateQris(paymentId) {
 
         await client.query(
             `UPDATE qris_transactions
-             SET status = 'PAID', callback_at = CURRENT_TIMESTAMP
+             SET status = 'PAID', callback_at = NOW()
              WHERE payment_id = $1`,
             [paymentId]
         );
 
         const updated = await client.query(
             `UPDATE payments
-             SET status = 'PAID', paid_at = CURRENT_TIMESTAMP
+             SET status = 'PAID', paid_at = NOW()
              WHERE id = $1
              RETURNING *`,
             [paymentId]
@@ -278,7 +286,7 @@ async function simulateQris(paymentId) {
 }
 
 // Membatalkan pembayaran CASH atau QRIS
-async function failPayment(paymentId) {
+export async function failPayment(paymentId: string) {
     const client = await db.connect();
 
     try {
@@ -333,12 +341,8 @@ async function failPayment(paymentId) {
     }
 }
 
-
-// ======================================================
-// MEMERIKSA KEDALUWARSA QRIS
-// ======================================================
-
-async function expireQris(paymentId) {
+// Memeriksa kedaluwarsa QRIS
+export async function expireQris(paymentId: string) {
     const client = await db.connect();
 
     try {
@@ -384,7 +388,7 @@ async function expireQris(paymentId) {
         }
 
         const expiry = await client.query(
-            `SELECT expired_at <= CURRENT_TIMESTAMP AS expired
+            `SELECT expired_at <= NOW() AS expired
              FROM qris_transactions
              WHERE payment_id = $1`,
             [paymentId]
@@ -430,8 +434,7 @@ async function expireQris(paymentId) {
     }
 }
 
-
-module.exports = {
+export default {
     createPayment,
     getAllPayments,
     getPaymentById,
@@ -441,5 +444,3 @@ module.exports = {
     failPayment,
     expireQris
 };
-
-export {};

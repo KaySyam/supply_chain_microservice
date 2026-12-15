@@ -4,8 +4,9 @@
   "description": "Payment Microservice",
   "main": "server.ts",
   "scripts": {
-    "start": "tsx server.ts",
-    "dev": "tsx watch server.ts",
+    "start": "bun server.ts",
+    "dev": "bun --watch server.ts",
+    "setup-db": "bun scripts/setup-db.ts",
     "typecheck": "tsc --noEmit --project tsconfig.json"
   },
   "dependencies": {

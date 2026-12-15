@@ -1,7 +1,7 @@
-const express = require("express");
-const router = express.Router();
+import express from "express";
+import controller from "../controllers/paymentController";
 
-const controller = require("../controllers/paymentController.ts");
+const router = express.Router();
 
 router.post("/", controller.create);
 router.get("/", controller.getAll);
@@ -15,6 +15,4 @@ router.post("/:id/fail", controller.fail);
 router.get("/:id", controller.getById);
 router.post("/:id/cash", controller.payCash);
 
-module.exports = router;
-
-export {};
+export default router;

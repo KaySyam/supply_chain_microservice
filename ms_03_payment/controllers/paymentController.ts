@@ -1,8 +1,9 @@
-
-const paymentService = require("../services/paymentService.ts");
+import type { Request, Response } from "express";
+import QRCode from "qrcode";
+import paymentService from "../services/paymentService";
 
 // Membuat transaksi pembayaran
-async function create(req, res) {
+export async function create(req: Request, res: Response) {
     try {
         const { sale_id, retail_id, method, amount } = req.body;
 
@@ -28,7 +29,7 @@ async function create(req, res) {
             sale_id,
             retail_id,
             method,
-            amount,
+            amount: Number(amount),
             idempotency_key: req.get("Idempotency-Key") || null
         });
 
@@ -37,7 +38,7 @@ async function create(req, res) {
             data
         });
 
-    } catch (error) {
+    } catch (error: any) {
         res.status(500).json({
             message: "Gagal membuat pembayaran",
             error: error.message
@@ -46,7 +47,7 @@ async function create(req, res) {
 }
 
 // Menampilkan semua pembayaran
-async function getAll(req, res) {
+export async function getAll(_req: Request, res: Response) {
     try {
         const data = await paymentService.getAllPayments();
 
@@ -54,7 +55,7 @@ async function getAll(req, res) {
             message: "Data pembayaran berhasil diambil",
             data
         });
-    } catch (error) {
+    } catch (error: any) {
         res.status(500).json({
             message: "Gagal mengambil pembayaran",
             error: error.message
@@ -63,9 +64,9 @@ async function getAll(req, res) {
 }
 
 // Menampilkan detail pembayaran
-async function getById(req, res) {
+export async function getById(req: Request, res: Response) {
     try {
-        const data = await paymentService.getPaymentById(req.params.id);
+        const data = await paymentService.getPaymentById(String(req.params.id || ""));
 
         if (!data) {
             return res.status(404).json({
@@ -74,7 +75,7 @@ async function getById(req, res) {
         }
 
         res.json(data);
-    } catch (error) {
+    } catch (error: any) {
         res.status(500).json({
             message: "Gagal mengambil detail pembayaran",
             error: error.message
@@ -83,7 +84,7 @@ async function getById(req, res) {
 }
 
 // Memproses pembayaran Cash
-async function payCash(req, res) {
+export async function payCash(req: Request, res: Response) {
     try {
         const { received_amount, cashier_id } = req.body;
 
@@ -98,7 +99,7 @@ async function payCash(req, res) {
         }
 
         const data = await paymentService.payCash(
-            req.params.id,
+            String(req.params.id || ""),
             { received_amount, cashier_id }
         );
 
@@ -107,7 +108,7 @@ async function payCash(req, res) {
             data
         });
 
-    } catch (error) {
+    } catch (error: any) {
         res.status(400).json({
             message: "Pembayaran Cash gagal",
             error: error.message
@@ -115,15 +116,10 @@ async function payCash(req, res) {
     }
 }
 
-// -------- PAYMENT QRIS -----
-
-
-const QRCode = require("qrcode");
-
-async function createQris(req, res) {
+// Membuat QRIS simulasi
+export async function createQris(req: Request, res: Response) {
     try {
-        const qris = await paymentService.createQris(req.params.id);
-
+        const qris = await paymentService.createQris(String(req.params.id || ""));
         const qrImage = await QRCode.toDataURL(qris.qr_payload);
 
         res.json({
@@ -132,20 +128,21 @@ async function createQris(req, res) {
             qr_image: qrImage
         });
 
-    } catch (error) {
+    } catch (error: any) {
         res.status(400).json({
             message: error.message
         });
     }
 }
 
-async function simulateQris(req, res) {
+// Simulasi pembayaran QRIS
+export async function simulateQris(req: Request, res: Response) {
     try {
-        const result = await paymentService.simulateQris(req.params.id);
+        const result = await paymentService.simulateQris(String(req.params.id || ""));
 
         res.json(result);
 
-    } catch (error) {
+    } catch (error: any) {
         res.status(400).json({
             message: error.message
         });
@@ -153,54 +150,37 @@ async function simulateQris(req, res) {
 }
 
 // Membatalkan pembayaran
-
-
-// Memeriksa masa berlaku QRIS
-async function checkQrisExpiry(req, res) {
+export async function fail(req: Request, res: Response) {
     try {
-        const result = await paymentService.expireQris(req.params.id);
-
-        res.json(result);
-
-    } catch (error) {
-        res.status(400).json({
-            message: error.message
-        });
-    }
-}
-// Membatalkan pembayaran
-async function fail(req, res) {
-    try {
-        const data = await paymentService.failPayment(req.params.id);
+        const data = await paymentService.failPayment(String(req.params.id || ""));
 
         res.json({
             message: "Pembayaran ditandai gagal.",
             data
         });
 
-    } catch (error) {
+    } catch (error: any) {
         res.status(400).json({
             message: error.message
         });
     }
 }
 
-
 // Memeriksa kedaluwarsa QRIS
-async function expireQris(req, res) {
+export async function expireQris(req: Request, res: Response) {
     try {
-        const data = await paymentService.expireQris(req.params.id);
+        const data = await paymentService.expireQris(String(req.params.id || ""));
 
         res.json(data);
 
-    } catch (error) {
+    } catch (error: any) {
         res.status(400).json({
             message: error.message
         });
     }
 }
 
-module.exports = {
+export default {
     create,
     getAll,
     getById,
@@ -210,5 +190,3 @@ module.exports = {
     fail,
     expireQris
 };
-
-export {};
