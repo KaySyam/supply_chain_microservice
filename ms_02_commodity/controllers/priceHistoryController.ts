@@ -1,11 +1,11 @@
-
-const priceHistoryService = require("../services/priceHistoryService.ts");
-const commodityService = require("../services/commodityService.ts");
+import type { Request, Response } from "express";
+import priceHistoryService from "../services/priceHistoryService";
+import commodityService from "../services/commodityService";
 
 // Menampilkan riwayat harga barang
-async function getByCommodityId(req, res) {
+export async function getByCommodityId(req: Request, res: Response) {
     try {
-        const { id } = req.params;
+        const id = String(req.params.id || "");
 
         // Pastikan barang tersedia
         const commodity = await commodityService.getCommodityById(id);
@@ -31,7 +31,7 @@ async function getByCommodityId(req, res) {
             data: histories
         });
 
-    } catch (error) {
+    } catch (error: any) {
         console.error("Gagal mengambil riwayat harga:", error);
 
         res.status(500).json({
@@ -41,8 +41,6 @@ async function getByCommodityId(req, res) {
     }
 }
 
-module.exports = {
+export default {
     getByCommodityId
 };
-
-export {};

@@ -1,7 +1,7 @@
-const db = require("../config/database.ts");
+import db from "../config/database";
 
 // Mengambil semua kategori
-async function getAllCategories() {
+export async function getAllCategories() {
     const result = await db.query(`
         SELECT id, name
         FROM categories
@@ -12,7 +12,7 @@ async function getAllCategories() {
 }
 
 // Menambahkan kategori
-async function createCategory(name) {
+export async function createCategory(name: string) {
     const result = await db.query(`
         INSERT INTO categories (name)
         VALUES ($1)
@@ -23,7 +23,7 @@ async function createCategory(name) {
 }
 
 // Mengubah kategori
-async function updateCategory(id, name) {
+export async function updateCategory(id: string, name: string) {
     const result = await db.query(`
         UPDATE categories
         SET name = $1
@@ -35,7 +35,7 @@ async function updateCategory(id, name) {
 }
 
 // Menghapus kategori
-async function deleteCategory(id) {
+export async function deleteCategory(id: string) {
     // Periksa apakah kategori masih digunakan oleh barang
     const used = await db.query(`
         SELECT id
@@ -57,11 +57,9 @@ async function deleteCategory(id) {
     return result.rows[0] || null;
 }
 
-module.exports = {
+export default {
     getAllCategories,
     createCategory,
     updateCategory,
     deleteCategory
 };
-
-export {};

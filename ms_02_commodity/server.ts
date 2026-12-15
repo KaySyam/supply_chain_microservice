@@ -1,22 +1,23 @@
-const express = require("express");
-const helmet = require("helmet");
-const { rateLimit } = require("express-rate-limit");
-const cors = require("cors");
-require("dotenv").config();
+import express from "express";
+import helmet from "helmet";
+import { rateLimit } from "express-rate-limit";
+import cors from "cors";
+import dotenv from "dotenv";
 
-// Entry point TypeScript: semua route dan middleware dimuat dari file .ts.
-// File .js lama tetap disimpan untuk perbandingan, tetapi tidak dipakai oleh npm start.
-const commodityRoutes = require("./routes/commodityRoutes.ts");
-const categoryRoutes = require("./routes/categoryRoutes.ts");
-const { authenticate, requireOwner } = require("./middleware/auth.ts");
+import commodityRoutes from "./routes/commodityRoutes";
+import categoryRoutes from "./routes/categoryRoutes";
+import { authenticate, requireOwner } from "./middleware/auth";
 
-// JWT_SECRET wajib ada (harus sama dengan yang dipakai ms_01_auth)
+dotenv.config({ quiet: true });
+
+// JWT_SECRET wajib ada (harus sama dengan yang dipakai ms_01_gateway)
 if (!process.env.JWT_SECRET) {
     console.error("JWT_SECRET belum diisi di file .env");
     process.exit(1);
 }
 
 const app = express();
+
 // ==========================================
 // RATE LIMITING
 // ==========================================
@@ -29,7 +30,6 @@ const apiLimiter = rateLimit({
         message: "Terlalu banyak permintaan. Silakan coba lagi nanti."
     }
 });
-
 
 // Security headers
 app.use(helmet());
@@ -47,7 +47,7 @@ app.use("/commodities", apiLimiter);
 app.use("/categories", apiLimiter);
 
 // Halaman utama
-app.get("/", (req, res) => {
+app.get("/", (_req, res) => {
     res.json({
         message: "Commodity Microservice berjalan",
         service: "ms_02_commodity"
@@ -55,9 +55,9 @@ app.get("/", (req, res) => {
 });
 
 // API barang (sesuai SRS):
-// - GET daftar & detail     : semua pengguna yang login
-// - POST/PUT/DELETE         : OWNER
-// - GET /:id/pricehistories : OWNER
+// - GET daftar & detail      : semua pengguna yang login
+// - POST/PUT/DELETE          : OWNER
+// - GET /:id/price-histories : OWNER
 app.use(
     "/commodities",
     authenticate,
@@ -68,19 +68,32 @@ app.use(
     commodityRoutes
 );
 
-// API kategori: seluruh operasi CRUD hanya untuk OWNER (sesuai SRS)
+// API kategori:
+// - GET daftar      : semua pengguna yang login (dibutuhkan filter barang di UI)
+// - POST/PUT/DELETE : OWNER
 app.use(
     "/categories",
     authenticate,
-    requireOwner,
+    (req, res, next) => {
+        if (req.method === "GET") {
+            return next();
+        }
+
+        return requireOwner(req, res, next);
+    },
     categoryRoutes
 );
 
 // Menjalankan server
-const PORT = process.env.PORT || 3001;
+const PORT = Number(process.env.PORT || 3001);
+const HOST = process.env.BIND_HOST;
 
-app.listen(PORT, () => {
-    console.log(`Commodity Server berjalan di http://localhost:${PORT}`);
-});
-
-export {};
+if (HOST) {
+    app.listen(PORT, HOST, () => {
+        console.log(`Commodity Server berjalan di http://${HOST}:${PORT}`);
+    });
+} else {
+    app.listen(PORT, () => {
+        console.log(`Commodity Server berjalan di http://localhost:${PORT}`);
+    });
+}

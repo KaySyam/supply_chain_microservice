@@ -1,10 +1,10 @@
-
-const categoryService = require("../services/categoryService.ts");
-const messages = require("../utils/messages.ts");
-const validators = require("../utils/validators.ts");
+import type { Request, Response } from "express";
+import categoryService from "../services/categoryService";
+import messages from "../utils/messages";
+import validators from "../utils/validators";
 
 // Menampilkan semua kategori
-async function getAll(req, res) {
+export async function getAll(req: Request, res: Response) {
     try {
         const categories = await categoryService.getAllCategories();
 
@@ -23,7 +23,7 @@ async function getAll(req, res) {
 }
 
 // Menambahkan kategori
-async function create(req, res) {
+export async function create(req: Request, res: Response) {
     try {
         const { name } = req.body;
 
@@ -45,7 +45,7 @@ async function create(req, res) {
             data
         });
 
-    } catch (error) {
+    } catch (error: any) {
         console.error("Gagal menambahkan kategori:", error);
 
         if (error.code === "23505" || error.code === "P2002") {
@@ -61,12 +61,13 @@ async function create(req, res) {
 }
 
 // Mengubah kategori
-async function update(req, res) {
+export async function update(req: Request, res: Response) {
     try {
+        const id = String(req.params.id || "");
         const { name } = req.body;
 
         // Validasi ID
-        const idError = validators.validateId(req.params.id);
+        const idError = validators.validateId(id);
 
         if (idError) {
             return res.status(400).json({
@@ -85,7 +86,7 @@ async function update(req, res) {
         }
 
         const data = await categoryService.updateCategory(
-            req.params.id,
+            id,
             name.trim()
         );
 
@@ -100,7 +101,7 @@ async function update(req, res) {
             data
         });
 
-    } catch (error) {
+    } catch (error: any) {
         console.error("Gagal mengubah kategori:", error);
 
         if (error.code === "23505" || error.code === "P2002") {
@@ -116,10 +117,11 @@ async function update(req, res) {
 }
 
 // Menghapus kategori
-async function remove(req, res) {
+export async function remove(req: Request, res: Response) {
     try {
+        const id = String(req.params.id || "");
         // Validasi ID
-        const idError = validators.validateId(req.params.id);
+        const idError = validators.validateId(id);
 
         if (idError) {
             return res.status(400).json({
@@ -127,9 +129,7 @@ async function remove(req, res) {
             });
         }
 
-        const data = await categoryService.deleteCategory(
-            req.params.id
-        );
+        const data = await categoryService.deleteCategory(id);
 
         if (!data) {
             return res.status(404).json({
@@ -137,7 +137,7 @@ async function remove(req, res) {
             });
         }
 
-        if (data.used) {
+        if ("used" in data && data.used) {
             return res.status(409).json({
                 message: messages.CATEGORY.IN_USE
             });
@@ -157,11 +157,9 @@ async function remove(req, res) {
     }
 }
 
-module.exports = {
+export default {
     getAll,
     create,
     update,
     remove
 };
-
-export {};

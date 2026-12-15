@@ -1,8 +1,7 @@
-
-const db = require("../config/database.ts");
+import db from "../config/database";
 
 // Mengambil riwayat harga berdasarkan ID barang
-async function getPriceHistories(commodityId) {
+export async function getPriceHistories(commodityId: string) {
     const result = await db.query(
         `SELECT
             id,
@@ -21,8 +20,6 @@ async function getPriceHistories(commodityId) {
     return result.rows;
 }
 
-module.exports = {
+export default {
     getPriceHistories
 };
-
-export {};

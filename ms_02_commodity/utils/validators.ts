@@ -1,14 +1,13 @@
-
 const UUID_REGEX =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 // Memeriksa UUID
-function isValidUUID(value) {
+export function isValidUUID(value: unknown): value is string {
     return typeof value === "string" && UUID_REGEX.test(value);
 }
 
 // Validasi ID
-function validateId(id) {
+export function validateId(id: unknown): string | null {
     if (!isValidUUID(id)) {
         return "ID tidak valid. Format ID harus berupa UUID.";
     }
@@ -17,7 +16,7 @@ function validateId(id) {
 }
 
 // Validasi nama kategori
-function validateCategoryName(name) {
+export function validateCategoryName(name: unknown): string | null {
     if (typeof name !== "string" || !name.trim()) {
         return "Nama kategori wajib diisi.";
     }
@@ -30,7 +29,7 @@ function validateCategoryName(name) {
 }
 
 // Validasi data barang
-function validateCommodity(data) {
+export function validateCommodity(data: Record<string, any>): string | null {
     const {
         sku,
         name,
@@ -127,11 +126,8 @@ function validateCommodity(data) {
     return null;
 }
 
-
-
-
 // Validasi pagination
-function validatePagination(query) {
+export function validatePagination(query: Record<string, any>): string | null {
     const { page = "1", limit = "10" } = query;
 
     const pageNumber = Number(page);
@@ -156,7 +152,7 @@ function validatePagination(query) {
 }
 
 // Validasi query IDs untuk pengambilan barang massal
-function validateCommodityIds(ids) {
+export function validateCommodityIds(ids: unknown): string | null {
     if (ids === undefined) {
         return null;
     }
@@ -165,13 +161,13 @@ function validateCommodityIds(ids) {
         return "Parameter ids tidak boleh kosong.";
     }
 
-    const idList = ids.split(",").map(id => id.trim());
+    const idList = ids.split(",").map((id) => id.trim());
 
     if (idList.length > 100) {
         return "Maksimal 100 ID barang dalam satu permintaan.";
     }
 
-    if (idList.some(id => !isValidUUID(id))) {
+    if (idList.some((id) => !isValidUUID(id))) {
         return "Salah satu ID barang memiliki format UUID yang tidak valid.";
     }
 
@@ -182,8 +178,7 @@ function validateCommodityIds(ids) {
     return null;
 }
 
-
-module.exports = {
+export default {
     isValidUUID,
     validateId,
     validateCategoryName,
@@ -191,5 +186,3 @@ module.exports = {
     validatePagination,
     validateCommodityIds
 };
-
-export {};

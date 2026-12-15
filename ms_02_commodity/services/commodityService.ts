@@ -1,18 +1,60 @@
+import db from "../config/database";
 
-const db = require("../config/database.ts");
+export interface CommodityFilters {
+    q?: string;
+    category_id?: string;
+    page?: number;
+    limit?: number;
+}
+
+export interface CommodityInput {
+    sku: string;
+    name: string;
+    category_id: string;
+    unit: string;
+    cost_price: number;
+    selling_price: number;
+    image_url?: string | null;
+}
+
+export interface ChangeUser {
+    id: string;
+    name: string;
+}
 
 // ==========================================
-// MENGAMBIL SEMUA BARANG AKTIF
+// MENGAMBIL BARANG BERDASARKAN IDS
+// ==========================================
+export async function getCommoditiesByIds(ids: string[]) {
+    const result = await db.query(
+        `SELECT
+            c.id,
+            c.sku,
+            c.name,
+            c.category_id,
+            c.unit,
+            c.cost_price,
+            c.selling_price,
+            c.image_url,
+            c.is_active,
+            cat.name AS category_name
+        FROM commodities c
+        LEFT JOIN categories cat
+            ON c.category_id = cat.id
+        WHERE c.id IN (SELECT value FROM json_each($1))
+        AND c.is_active = TRUE
+        ORDER BY c.created_at DESC`,
+        [ids]
+    );
+
+    return result.rows;
+}
+
+// ==========================================
+// MENGAMBIL SEMUA BARANG AKTIF + PAGINATION
 // ==========================================
 // Service pagination: menghitung posisi awal data dan mengambil hanya satu halaman.
-async function getAllCommodities(
-    filters: {
-        q?: string;
-        category_id?: string;
-        page?: number;
-        limit?: number;
-    } = {}
-) {
+export async function getAllCommodities(filters: CommodityFilters = {}) {
     const {
         q,
         category_id,
@@ -24,20 +66,20 @@ async function getAllCommodities(
     const offset = (page - 1) * limit;
 
     // Query pertama menghitung seluruh barang agar frontend tahu jumlah halaman.
-    const countResult = await db.query(`
-        SELECT COUNT(*)::int AS total
+    const countResult = await db.query<{ total: number | bigint }>(`
+        SELECT COUNT(*) AS total
         FROM commodities c
         LEFT JOIN categories cat
             ON c.category_id = cat.id
         WHERE c.is_active = TRUE
         AND (
-            $1::text IS NULL
-            OR c.name ILIKE '%' || $1 || '%'
-            OR c.sku ILIKE '%' || $1 || '%'
-            OR cat.name ILIKE '%' || $1 || '%'
+            $1 IS NULL
+            OR c.name LIKE '%' || $1 || '%'
+            OR c.sku LIKE '%' || $1 || '%'
+            OR cat.name LIKE '%' || $1 || '%'
         )
         AND (
-            $2::uuid IS NULL
+            $2 IS NULL
             OR c.category_id = $2
         )
     `, [
@@ -63,18 +105,17 @@ async function getAllCommodities(
             ON c.category_id = cat.id
         WHERE c.is_active = TRUE
         AND (
-            $1::text IS NULL
-            OR c.name ILIKE '%' || $1 || '%'
-            OR c.sku ILIKE '%' || $1 || '%'
-            OR cat.name ILIKE '%' || $1 || '%'
+            $1 IS NULL
+            OR c.name LIKE '%' || $1 || '%'
+            OR c.sku LIKE '%' || $1 || '%'
+            OR cat.name LIKE '%' || $1 || '%'
         )
         AND (
-            $2::uuid IS NULL
+            $2 IS NULL
             OR c.category_id = $2
         )
         ORDER BY c.created_at DESC
-        LIMIT $3
-        OFFSET $4
+        LIMIT $3 OFFSET $4
     `, [
         q || null,
         category_id || null,
@@ -82,14 +123,14 @@ async function getAllCommodities(
         offset
     ]);
 
-    // totalPages dibulatkan ke atas karena halaman terakhir boleh berisi barang lebih sedikit.
-    const totalItems = countResult.rows[0].total;
+    const totalItems = Number(countResult.rows[0]?.total ?? 0);
     const totalPages = Math.ceil(totalItems / limit);
 
     return {
         data: dataResult.rows,
         pagination: {
             page,
+            currentPage: page,
             limit,
             totalItems,
             totalPages,
@@ -103,7 +144,7 @@ async function getAllCommodities(
 // ==========================================
 // MENGAMBIL BARANG BERDASARKAN ID
 // ==========================================
-async function getCommodityById(id) {
+export async function getCommodityById(id: string) {
     const result = await db.query(
         "SELECT * FROM commodities WHERE id = $1",
         [id]
@@ -115,7 +156,7 @@ async function getCommodityById(id) {
 // ==========================================
 // MENAMBAHKAN BARANG
 // ==========================================
-async function createCommodity(data) {
+export async function createCommodity(data: CommodityInput) {
     const result = await db.query(
         `INSERT INTO commodities
         (sku, name, category_id, unit, cost_price,
@@ -139,7 +180,7 @@ async function createCommodity(data) {
 // ==========================================
 // MENGUBAH BARANG + PRICE HISTORY
 // ==========================================
-async function updateCommodity(id, data, user) {
+export async function updateCommodity(id: string, data: CommodityInput, user: ChangeUser) {
     const client = await db.connect();
 
     try {
@@ -178,7 +219,7 @@ async function updateCommodity(id, data, user) {
                 cost_price = $5,
                 selling_price = $6,
                 image_url = $7,
-                updated_at = CURRENT_TIMESTAMP
+                updated_at = NOW()
              WHERE id = $8
              AND is_active = TRUE
              RETURNING *`,
@@ -207,7 +248,7 @@ async function updateCommodity(id, data, user) {
                     changed_by_name,
                     effective_at
                 )
-                VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP)`,
+                VALUES ($1, $2, $3, $4, $5, NOW())`,
                 [
                     id,
                     data.cost_price,
@@ -234,12 +275,12 @@ async function updateCommodity(id, data, user) {
 // ==========================================
 // MENONAKTIFKAN BARANG
 // ==========================================
-async function deactivateCommodity(id) {
+export async function deactivateCommodity(id: string) {
     const result = await db.query(
         `UPDATE commodities
          SET
             is_active = FALSE,
-            updated_at = CURRENT_TIMESTAMP
+            updated_at = NOW()
          WHERE id = $1
          AND is_active = TRUE
          RETURNING *`,
@@ -249,15 +290,11 @@ async function deactivateCommodity(id) {
     return result.rows[0];
 }
 
-// ==========================================
-// EXPORT SEMUA FUNGSI
-// ==========================================
-module.exports = {
+export default {
     getAllCommodities,
+    getCommoditiesByIds,
     getCommodityById,
     createCommodity,
     updateCommodity,
     deactivateCommodity
 };
-
-export {};

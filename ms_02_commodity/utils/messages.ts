@@ -1,4 +1,3 @@
-
 const messages = {
     SERVER_ERROR: "Terjadi kesalahan pada server. Silakan coba lagi.",
     INVALID_INPUT: "Data yang dimasukkan tidak valid.",
@@ -34,6 +33,4 @@ const messages = {
     }
 };
 
-module.exports = messages;
-
-export {};
+export default messages;

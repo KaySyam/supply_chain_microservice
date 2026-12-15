@@ -1,15 +1,13 @@
-
-const express = require("express");
-const router = express.Router();
-
-const controller = require("../controllers/commodityController.ts");
-const priceHistoryController = require("../controllers/priceHistoryController.ts");
-
-const {
+import express from "express";
+import controller from "../controllers/commodityController";
+import priceHistoryController from "../controllers/priceHistoryController";
+import {
     validateUUIDParam,
     validateCommodityQuery,
     validateCommodityBody
-} = require("../middleware/validation.ts");
+} from "../middleware/validation";
+
+const router = express.Router();
 
 // Menampilkan semua barang
 router.get(
@@ -54,6 +52,4 @@ router.delete(
     controller.deactivate
 );
 
-module.exports = router;
-
-export {};
+export default router;

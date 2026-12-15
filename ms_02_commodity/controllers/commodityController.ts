@@ -1,19 +1,57 @@
+import type { Request, Response } from "express";
+import commodityService from "../services/commodityService";
+import messages from "../utils/messages";
+import validators from "../utils/validators";
 
-const commodityService = require("../services/commodityService.ts");
-const messages = require("../utils/messages.ts");
-const validators = require("../utils/validators.ts");
-
-// Controller pagination: menerima page dan limit dari URL, lalu meneruskannya ke service.
-// page adalah nomor halaman; limit adalah jumlah barang maksimal pada satu halaman.
-async function getAll(req, res) {
+// Controller pagination dan pencarian IDs: menerima page, limit, q, category_id, atau ids dari URL.
+export async function getAll(req: Request, res: Response) {
     try {
+        const { q, category_id, ids } = req.query;
+
+        if (ids !== undefined) {
+            const idList = String(ids)
+                .split(",")
+                .map((id) => id.trim())
+                .filter((id) => id !== "");
+
+            if (idList.length === 0) {
+                return res.status(400).json({
+                    message: "Parameter ids tidak boleh kosong."
+                });
+            }
+
+            if (idList.length > 100) {
+                return res.status(400).json({
+                    message: "Maksimal 100 ID barang dalam satu request."
+                });
+            }
+
+            for (const id of idList) {
+                const idError = validators.validateId(id);
+
+                if (idError) {
+                    return res.status(400).json({
+                        message: `ID barang tidak valid: ${id}`
+                    });
+                }
+            }
+
+            const uniqueIds = [...new Set(idList)];
+            const data = await commodityService.getCommoditiesByIds(uniqueIds);
+
+            return res.status(200).json({
+                message: "Data barang berhasil diambil.",
+                data
+            });
+        }
+
         // Jika parameter tidak dikirim, mulai dari halaman 1 dengan 10 barang.
         const page = Number(req.query.page || 1);
         const limit = Number(req.query.limit || 10);
 
         const result = await commodityService.getAllCommodities({
-            q: req.query.q,
-            category_id: req.query.category_id,
+            q: typeof q === "string" ? q : undefined,
+            category_id: typeof category_id === "string" ? category_id : undefined,
             page,
             limit
         });
@@ -35,9 +73,10 @@ async function getAll(req, res) {
 }
 
 // Menampilkan barang berdasarkan ID
-async function getById(req, res) {
+export async function getById(req: Request, res: Response) {
     try {
-        const idError = validators.validateId(req.params.id);
+        const id = String(req.params.id || "");
+        const idError = validators.validateId(id);
 
         if (idError) {
             return res.status(400).json({
@@ -45,9 +84,7 @@ async function getById(req, res) {
             });
         }
 
-        const data = await commodityService.getCommodityById(
-            req.params.id
-        );
+        const data = await commodityService.getCommodityById(id);
 
         if (!data) {
             return res.status(404).json({
@@ -70,7 +107,7 @@ async function getById(req, res) {
 }
 
 // Menambahkan barang
-async function create(req, res) {
+export async function create(req: Request, res: Response) {
     try {
         const {
             sku,
@@ -107,7 +144,7 @@ async function create(req, res) {
             data
         });
 
-    } catch (error) {
+    } catch (error: any) {
         console.error("Gagal menambahkan barang:", error);
 
         if (error.code === "P2002" || error.code === "23505") {
@@ -129,8 +166,9 @@ async function create(req, res) {
 }
 
 // Mengubah data barang
-async function update(req, res) {
+export async function update(req: Request, res: Response) {
     try {
+        const id = String(req.params.id || "");
         const {
             sku,
             name,
@@ -142,7 +180,7 @@ async function update(req, res) {
         } = req.body;
 
         // Validasi ID
-        const idError = validators.validateId(req.params.id);
+        const idError = validators.validateId(id);
 
         if (idError) {
             return res.status(400).json({
@@ -168,7 +206,7 @@ async function update(req, res) {
         }
 
         const data = await commodityService.updateCommodity(
-            req.params.id,
+            id,
             {
                 sku: sku.trim(),
                 name: name.trim(),
@@ -195,7 +233,7 @@ async function update(req, res) {
             data
         });
 
-    } catch (error) {
+    } catch (error: any) {
         console.error("Gagal mengubah barang:", error);
 
         if (error.code === "P2002" || error.code === "23505") {
@@ -217,9 +255,10 @@ async function update(req, res) {
 }
 
 // Menonaktifkan barang
-async function deactivate(req, res) {
+export async function deactivate(req: Request, res: Response) {
     try {
-        const idError = validators.validateId(req.params.id);
+        const id = String(req.params.id || "");
+        const idError = validators.validateId(id);
 
         if (idError) {
             return res.status(400).json({
@@ -227,9 +266,7 @@ async function deactivate(req, res) {
             });
         }
 
-        const data = await commodityService.deactivateCommodity(
-            req.params.id
-        );
+        const data = await commodityService.deactivateCommodity(id);
 
         if (!data) {
             return res.status(404).json({
@@ -251,12 +288,10 @@ async function deactivate(req, res) {
     }
 }
 
-module.exports = {
+export default {
     getAll,
     getById,
     create,
     update,
     deactivate
 };
-
-export {};

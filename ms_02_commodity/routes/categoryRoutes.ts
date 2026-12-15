@@ -1,13 +1,11 @@
-
-const express = require("express");
-const router = express.Router();
-
-const categoryController = require("../controllers/categoryController.ts");
-
-const {
+import express from "express";
+import categoryController from "../controllers/categoryController";
+import {
     validateUUIDParam,
     validateCategoryBody
-} = require("../middleware/validation.ts");
+} from "../middleware/validation";
+
+const router = express.Router();
 
 // Menampilkan semua kategori
 router.get("/", categoryController.getAll);
@@ -34,6 +32,4 @@ router.delete(
     categoryController.remove
 );
 
-module.exports = router;
-
-export {};
+export default router;
